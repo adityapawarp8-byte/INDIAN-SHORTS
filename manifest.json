@@ -1,20 +1,25 @@
 
+
 {
   "name": "INDIAN SHORTS",
-  "short_name": "Indian Shorts",
-  "description": "Create. Watch. Share. Go Viral.",
+  "short_name": "INDIAN",
+  "description": "India's short video platform",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#ffffff",
-  "theme_color": "#2563eb",
+  "background_color": "#080808",
+  "theme_color": "#080808",
   "icons": [
     {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
+      "src": "./indian-shorts-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./indian-shorts-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
     }
   ]
 }
