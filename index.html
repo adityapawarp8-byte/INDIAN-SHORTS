@@ -65,10 +65,120 @@ nav button{background:none;color:white}
  <button onclick="alert('Profile coming soon!')">👤 Profile</button>
 </nav>
 
-<script>
-- Part 1: From <!DOCTYPE html> to the end of the HTML body.
-- Part 2: The JavaScript containing signUp and signInWithPassword.
-- Part 3: The JavaScript containing the Login and Sign Up button event handlers.
+<script><script>
+const SUPABASE_URL = "YOUR_PROJECT_URL";
+const SUPABASE_KEY = "YOUR_PUBLISHABLE_KEY";
+
+const statusBox = document.getElementById("status");
+
+let client;
+
+if (window.supabase) {
+  client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+} else {
+  statusBox.textContent = "Connection library failed to load. Refresh the page.";
+}
+
+async function signup() {
+  if (!client) return;
+
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if (!email || password.length < 6) {
+    statusBox.textContent = "Enter a valid email and password.";
+    return;
+  }
+
+  statusBox.textContent = "Creating account...";
+
+  const { data, error } = await client.auth.signUp({
+    email: email,
+    password: password
+  });
+
+  if (error) {
+    statusBox.textContent = error.message;
+  } else if (data.session) {
+    statusBox.textContent = "Account created!";
+    showApp(data.user);
+  } else {
+    statusBox.textContent =
+      "Check your email to confirm your account, then log in.";
+  }
+}
+
+async function login() {
+  if (!client) return;
+
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if (!email || !password) {
+    statusBox.textContent = "Enter your email and password.";
+    return;
+  }
+
+  statusBox.textContent = "Logging in...";
+
+  const { data, error } = await client.auth.signInWithPassword({
+    email: email,
+    password: password
+  });
+
+  if (error) {
+    statusBox.textContent = error.message;
+  } else {
+    showApp(data.user);
+  }
+}
+
+function showApp(user) {
+  document.getElementById("auth").style.display = "none";
+  document.getElementById("app").style.display = "block";
+  document.getElementById("userEmail").textContent = user.email;
+}
+
+async function logout() {
+  if (!client) return;
+
+  const { error } = await client.auth.signOut();
+
+  if (error) {
+    statusBox.textContent = error.message;
+    return;
+  }
+
+  document.getElementById("app").style.display = "none";
+  document.getElementById("auth").style.display = "block";
+  statusBox.textContent = "You have logged out.";
+}
+
+if (client) {
+  client.auth.onAuthStateChange((event, session) => {
+    if (session) {
+      showApp(session.user);
+    }
+  });
+}
+
+document.getElementById("videoFile").addEventListener("change", function() {
+  const file = this.files[0];
+  if (!file) return;
+
+  const url = URL.createObjectURL(file);
+  const video = document.createElement("video");
+
+  video.src = url;
+  video.controls = true;
+  video.playsInline = true;
+
+  document.getElementById("preview").replaceChildren(video);
+});
+</script>
 
 const client = window.supabase.createClient(
  SUPABASE_URL, SUPABASE_KEY
