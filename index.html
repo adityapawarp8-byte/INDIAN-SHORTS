@@ -1,29 +1,286 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080b14"><meta name="description" content="INDIAN SHORTS — short videos, made for India.">
-<link rel="manifest" href="./manifest.json"><link rel="apple-touch-icon" href="./assets/indian-shorts-icon-192.png">
-<title>INDIAN SHORTS</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#080b14;color:white;font-family:system-ui,Arial,sans-serif}.top{height:58px;position:sticky;top:0;background:#0b1020;border-bottom:1px solid #263247;display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:2}.brand{font-weight:900}.brand b{color:#49a0ff}select,button,input,textarea{font:inherit}.lang,.action{background:#172238;color:white;border:1px solid #263247;border-radius:10px;padding:9px}.notice{margin:12px;padding:11px;background:#13223a;border:1px solid #24436b;border-radius:12px;font-size:12px;color:#cfe3ff;line-height:1.5}.feed{max-width:700px;margin:auto;padding:0 12px 90px}.post{margin:14px 0;background:#101827;border:1px solid #263247;border-radius:18px;overflow:hidden}.stage{height:min(66vh,620px);min-height:340px;background:linear-gradient(145deg,#18345e,#080b14 60%,#42224d);display:grid;place-items:center}.stage video{width:100%;height:100%;object-fit:contain;background:#000}.empty{text-align:center;padding:25px}.play{width:70px;height:70px;border-radius:22px;background:linear-gradient(135deg,#287bff,#8a4dff);display:grid;place-items:center;font-size:30px;margin:auto auto 15px}.info{padding:12px 14px}.desc{font-size:14px;color:#d1d5db;margin-top:5px;white-space:pre-wrap}.actions{display:flex;gap:8px;padding:0 12px 13px;flex-wrap:wrap}.action.active{background:#173e72;border-color:#287bff}.bottom{position:fixed;bottom:0;left:0;right:0;background:#0b1020;border-top:1px solid #263247;display:flex;justify-content:center;padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:3}.bottom button{flex:1;max-width:170px;background:none;color:#cbd5e1;border:0;padding:7px}.bottom strong{display:block;font-size:20px}.bottom .sel{color:#70b5ff}.modal{display:none;position:fixed;inset:0;background:#000b;z-index:5;align-items:flex-end;justify-content:center}.modal.open{display:flex}.sheet{width:min(100%,620px);background:#111827;border:1px solid #263247;border-radius:22px 22px 0 0;padding:18px}.field{display:grid;gap:7px;margin:12px 0;font-size:13px}.field input,.field textarea{width:100%;background:#080b14;color:white;border:1px solid #263247;border-radius:10px;padding:12px}.field textarea{min-height:80px}.primary,.secondary{border:0;border-radius:11px;padding:12px 16px;color:white}.primary{background:#287bff}.secondary{background:#344155}.row{display:flex;justify-content:flex-end;gap:8px}.small{font-size:12px;color:#aab5c5;line-height:1.5}#profile{max-width:700px;margin:20px auto;text-align:center;padding:25px}#profile[hidden],#feed[hidden]{display:none}
-</style></head><body>
-<header class="top"><div class="brand">🇮🇳 INDIAN <b>SHORTS</b></div><select id="lang" class="lang"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select></header>
-<div class="notice" id="notice">V1.0 preview: selected videos appear on this device only. Shared accounts and cloud video hosting are a later development phase.</div>
-<main><section id="feed" class="feed"><div class="empty"><div class="play">▶</div><h2>INDIAN SHORTS</h2><p id="emptyText">No videos yet. Tap Upload to add your first short!</p></div></section>
-<section id="profile" hidden><div class="play">IS</div><h2>INDIAN SHORTS</h2><p id="profileName">Creator profile</p><button class="primary" id="editName">Edit profile name</button></section></main>
-<nav class="bottom"><button class="sel" id="home"><strong>⌂</strong>Home</button><button id="upload"><strong>＋</strong>Upload</button><button id="profileTab"><strong>●</strong>Profile</button></nav>
-<div class="modal" id="modal"><div class="sheet"><h2 id="uploadTitle">Upload a short video</h2><p class="small">Choose a video from your phone. It previews locally on this device only.</p><label class="field">Video file<input id="file" type="file" accept="video/*"></label><label class="field">Caption<textarea id="caption" maxlength="180" placeholder="Write a caption"></textarea></label><label class="field">Creator name<input id="creator" maxlength="30" placeholder="Your name"></label><div class="row"><button class="secondary" id="cancel">Cancel</button><button class="primary" id="publish">Add to feed</button></div></div></div>
-<script>
-const $=id=>document.getElementById(id);let posts=[],name=localStorage.getItem("is-name")||"Creator";
-const words={en:{home:"Home",upload:"Upload",profile:"Profile",empty:"No videos yet. Tap Upload to add your first short!",notice:"V1.0 preview: selected videos appear on this device only. Shared accounts and cloud video hosting are a later development phase."},hi:{home:"होम",upload:"वीडियो जोड़ें",profile:"प्रोफ़ाइल",empty:"अभी वीडियो नहीं हैं। पहला वीडियो जोड़ें!",notice:"V1.0 प्रीव्यू: चुने हुए वीडियो केवल इसी डिवाइस पर दिखेंगे।"},mr:{home:"मुख्यपृष्ठ",upload:"व्हिडिओ जोडा",profile:"प्रोफाइल",empty:"अजून व्हिडिओ नाहीत. पहिला व्हिडिओ जोडा!",notice:"V1.0 पूर्वदृश्य: निवडलेले व्हिडिओ फक्त या डिव्हाइसवर दिसतील."}};
-function render(){let f=$("feed");f.innerHTML="";if(!posts.length){f.innerHTML='<div class="empty"><div class="play">▶</div><h2>INDIAN SHORTS</h2><p id="emptyText"></p></div>';$("emptyText").textContent=words[$("lang").value].empty;return}posts.slice().reverse().forEach(p=>{let a=document.createElement("article");a.className="post";let s=document.createElement("div");s.className="stage";let v=document.createElement("video");v.src=p.url;v.controls=true;v.playsInline=true;v.loop=true;s.append(v);let i=document.createElement("div");i.className="info";let b=document.createElement("b");b.textContent="@"+p.creator;let d=document.createElement("div");d.className="desc";d.textContent=p.caption;i.append(b,d);let acts=document.createElement("div");acts.className="actions";let l=document.createElement("button");l.className="action"+(p.liked?" active":"");l.textContent="♥ Like · "+p.likes;l.onclick=()=>{p.liked=!p.liked;p.likes+=p.liked?1:-1;render()};let c=document.createElement("button");c.className="action";c.textContent="Comment · "+p.comments.length;c.onclick=()=>{let x=prompt("Write a comment");if(x){p.comments.push(x);render()}};let sh=document.createElement("button");sh.className="action";sh.textContent="Share";sh.onclick=()=>navigator.share?navigator.share({title:"INDIAN SHORTS",text:p.caption}).catch(()=>{}):alert("Share not supported");acts.append(l,c,sh);a.append(s,i,acts);f.append(a)})}
-$("home").onclick=()=>{$("feed").hidden=false;$("profile").hidden=true};
-$("profileTab").onclick=()=>{$("feed").hidden=true;$("profile").hidden=false};
-$("upload").onclick=()=>$("modal").classList.add("open");$("cancel").onclick=()=>$("modal").classList.remove("open");
-$("publish").onclick=()=>{let f=$("file").files[0];if(!f||!f.type.startsWith("video/")){alert("Please choose a video file.");return}posts.push({url:URL.createObjectURL(f),caption:$("caption").value,creator:$("creator").value.trim()||name,likes:0,liked:false,comments:[]});$("file").value="";$("caption").value="";$("modal").classList.remove("open");$("feed").hidden=false;$("profile").hidden=true;render()};
-$("editName").onclick=()=>{let n=prompt("Your creator name",name);if(n&&n.trim()){name=n.trim();localStorage.setItem("is-name",name);$("profileName").textContent="@"+name}};
-$("lang").onchange=()=>{let w=words[$("lang").value];$("home").innerHTML="<strong>⌂</strong>"+w.home;$("upload").innerHTML="<strong>＋</strong>"+w.upload;$("profileTab").innerHTML="<strong>●</strong>"+w.profile;$("notice").textContent=w.notice;render()};
-$("profileName").textContent="@"+name;
-if("serviceWorker" in navigator && location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(console.error));
-render();
-</script></body></html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B0B10">
+  <meta name="description" content="Indian Shorts — India's Talent. India's Platform. Social short-video sharing in English and all 22 Indian languages.">
+  <title>Indian Shorts — India's Talent. India's Platform.</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="tricolour-strip" aria-hidden="true">
+    <span class="band-saffron"></span>
+    <span class="band-white"></span>
+    <span class="band-green"></span>
+  </div>
+
+  <!-- Firebase Config Setup Banner (shown honestly until firebase-config.js is provided) -->
+  <div id="config-banner" class="config-banner hidden" role="status">
+    <strong>Firebase Web setup required:</strong>
+    Copy <code>website/firebase-config.example.js</code> to <code>website/firebase-config.js</code> with your Firebase Web App credentials from project <code>gen-lang-client-0349311902</code> to enable live Google Sign-In and Cloud Firestore sync with the Android app.
+  </div>
+
+  <!-- Auth Gate Screen -->
+  <main id="auth-screen" class="auth-screen">
+    <div class="auth-card">
+      <div class="brand-lockup">
+        <img src="./icon.svg" alt="Indian Shorts logo" class="brand-logo">
+        <div>
+          <h1 class="brand-title">INDIAN SHORTS</h1>
+          <p class="brand-tagline">India's Talent. India's Platform.</p>
+        </div>
+      </div>
+
+      <p class="auth-copy">
+        Watch, create, like, comment, save, and follow creators across English and all 22 Eighth Schedule Indian languages — synced live with the Indian Shorts Android app.
+      </p>
+
+      <div class="auth-controls">
+        <button id="lang-trigger-auth" type="button" class="pill-btn">
+          <span aria-hidden="true">🌐</span>
+          <span id="lang-label-auth">English</span>
+        </button>
+
+        <button id="google-signin-btn" type="button" class="primary-btn">
+          Continue with Google
+        </button>
+      </div>
+
+      <div class="download-row">
+        <button id="pwa-install-btn" type="button" class="ghost-btn sm">Install Web App</button>
+        <button id="apk-download-btn" type="button" class="ghost-btn sm">Download Android App</button>
+      </div>
+
+      <p id="auth-error" class="error-text hidden" role="alert"></p>
+
+      <div class="auth-footer">
+        <span>Mobile &amp; Desktop Web App</span>
+        <span>•</span>
+        <span>PWA Installable</span>
+        <span>•</span>
+        <span>Synced with Android</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- First-Time Onboarding Profile Modal -->
+  <section id="onboarding-screen" class="auth-screen hidden" aria-label="Create creator profile">
+    <form id="onboarding-form" class="auth-card">
+      <h2 class="section-heading">Create your creator profile</h2>
+      <p class="muted">Choose your handle and preferred Indian language to start sharing reels.</p>
+
+      <label class="field">
+        <span>Display name</span>
+        <input id="ob-display-name" type="text" maxlength="50" required placeholder="Your name">
+      </label>
+      <label class="field">
+        <span>Username (3-24 chars: a-z, 0-9, _ or .)</span>
+        <input id="ob-username" type="text" maxlength="24" required pattern="[a-z0-9_.]{3,24}" placeholder="india_creator">
+      </label>
+      <label class="field">
+        <span>Bio</span>
+        <textarea id="ob-bio" maxlength="160" rows="2" placeholder="Tell India about your talent"></textarea>
+      </label>
+      <label class="field">
+        <span>Language</span>
+        <select id="ob-language"></select>
+      </label>
+
+      <p id="ob-error" class="error-text hidden" role="alert"></p>
+      <button type="submit" class="primary-btn">Create profile</button>
+      <button type="button" id="ob-signout-btn" class="ghost-btn">Sign out</button>
+    </form>
+  </section>
+
+  <!-- Main Authenticated App Shell (Instagram Desktop Sidebar + Mobile Bottom Nav) -->
+  <div id="app-shell" class="app-shell hidden">
+    <aside class="desktop-sidebar" aria-label="Primary navigation">
+      <div class="brand-lockup compact">
+        <img src="./icon.svg" alt="" class="brand-logo sm">
+        <span class="brand-title sm">INDIAN SHORTS</span>
+      </div>
+
+      <nav class="nav-list">
+        <button type="button" class="nav-item active" data-tab="feed">
+          <span class="nav-icon" aria-hidden="true">⌂</span><span data-i18n="home">Home</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="search">
+          <span class="nav-icon" aria-hidden="true">⌕</span><span data-i18n="search">Explore</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="upload">
+          <span class="nav-icon" aria-hidden="true">＋</span><span data-i18n="upload">Create</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="activity">
+          <span class="nav-icon" aria-hidden="true">♡</span><span data-i18n="activity">Activity</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="profile">
+          <span class="nav-icon" aria-hidden="true">◉</span><span data-i18n="profile">Profile</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="settings">
+          <span class="nav-icon" aria-hidden="true">☰</span><span data-i18n="settings">Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" id="lang-trigger-side" class="pill-btn full">
+          <span aria-hidden="true">🌐</span>
+          <span id="lang-label-side">English</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-stage">
+      <!-- FEED / REELS -->
+      <section id="tab-feed" class="tab-view active" aria-label="Reels feed">
+        <header class="feed-topbar">
+          <button type="button" id="lang-trigger-feed" class="pill-btn sm">
+            <span aria-hidden="true">🌐</span>
+            <span id="lang-label-feed">English</span>
+          </button>
+          <div class="feed-tab-pills" role="tablist">
+            <button type="button" class="feed-pill active" data-feed="forYou" role="tab">For You</button>
+            <button type="button" class="feed-pill" data-feed="following" role="tab">Following</button>
+          </div>
+          <button type="button" id="mute-btn" class="icon-circle-btn" aria-label="Toggle mute">🔊</button>
+        </header>
+        <div id="feed-scroller" class="feed-scroller"></div>
+      </section>
+
+      <!-- SEARCH / EXPLORE -->
+      <section id="tab-search" class="tab-view" aria-label="Explore creators and reels">
+        <div class="page-container">
+          <h2 class="page-title" data-i18n="search">Explore</h2>
+          <input id="search-input" type="search" class="search-box" placeholder="Search creators, #hashtags, captions...">
+          <div id="trending-tags" class="chip-row"></div>
+          <div id="lang-filter-row" class="chip-row"></div>
+          <div id="recent-searches-block" class="hidden">
+            <div class="row-between">
+              <h3 class="sub-heading">Recent</h3>
+              <button type="button" id="clear-recent-btn" class="link-btn">Clear all</button>
+            </div>
+            <div id="recent-searches-row" class="chip-row"></div>
+          </div>
+          <h3 class="sub-heading">Creators</h3>
+          <div id="search-creators-list" class="creator-list"></div>
+          <h3 class="sub-heading">Explore Reels</h3>
+          <div id="search-videos-grid" class="explore-grid"></div>
+        </div>
+      </section>
+
+      <!-- CREATE / UPLOAD -->
+      <section id="tab-upload" class="tab-view" aria-label="New reel">
+        <div class="page-container narrow">
+          <h2 class="page-title">New reel</h2>
+          <p class="muted">Share a public HTTPS MP4/WebM reel link (synced across both Website and Android App).</p>
+          <form id="upload-form" class="card-form">
+            <label class="field">
+              <span>HTTPS Video URL</span>
+              <input id="up-video-url" type="url" required placeholder="https://cdn.example.com/reel.mp4">
+            </label>
+            <label class="field">
+              <span>Cover Thumbnail URL (optional)</span>
+              <input id="up-thumb-url" type="url" placeholder="https://cdn.example.com/cover.jpg">
+            </label>
+            <label class="field">
+              <span>Caption</span>
+              <textarea id="up-caption" maxlength="300" rows="3" required placeholder="Write a caption and add #hashtags..."></textarea>
+            </label>
+            <div id="upload-hashtags" class="chip-row"></div>
+            <label class="field">
+              <span>Language</span>
+              <select id="up-language"></select>
+            </label>
+            <p class="info-note">
+              Video metadata is persisted in Cloud Firestore so your reel immediately appears on both the Web App and Android App.
+            </p>
+            <button type="submit" class="primary-btn full">Share reel</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ACTIVITY -->
+      <section id="tab-activity" class="tab-view" aria-label="Activity">
+        <div class="page-container narrow">
+          <div class="row-between">
+            <h2 class="page-title">Notifications</h2>
+            <button type="button" id="activity-settings-btn" class="icon-circle-btn" aria-label="Settings">⚙</button>
+          </div>
+          <div id="activity-list" class="stack-list"></div>
+        </div>
+      </section>
+
+      <!-- PROFILE -->
+      <section id="tab-profile" class="tab-view" aria-label="Creator profile">
+        <div class="page-container narrow">
+          <div id="profile-header"></div>
+          <div class="profile-tabs" role="tablist">
+            <button type="button" class="p-tab active" data-ptab="posts">Posts</button>
+            <button type="button" class="p-tab" data-ptab="saved">Saved</button>
+            <button type="button" class="p-tab" data-ptab="liked">Liked</button>
+            <button type="button" class="p-tab" data-ptab="archived">Archive</button>
+          </div>
+          <div id="profile-grid" class="explore-grid"></div>
+        </div>
+      </section>
+
+      <!-- SETTINGS (Instagram-style hub) -->
+      <section id="tab-settings" class="tab-view" aria-label="Settings and activity">
+        <div class="page-container narrow">
+          <h2 class="page-title">Settings and activity</h2>
+          <input id="settings-search" type="search" class="search-box" placeholder="Search settings">
+          <div id="settings-content" class="settings-stack"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation (Instagram 5-tab bar) -->
+    <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+      <button type="button" class="m-nav active" data-tab="feed" aria-label="Home">⌂</button>
+      <button type="button" class="m-nav" data-tab="search" aria-label="Explore">⌕</button>
+      <button type="button" class="m-nav create" data-tab="upload" aria-label="Create">＋</button>
+      <button type="button" class="m-nav" data-tab="activity" aria-label="Activity">♡</button>
+      <button type="button" class="m-nav" data-tab="profile" aria-label="Profile">◉</button>
+    </nav>
+  </div>
+
+  <!-- Comments Modal Drawer -->
+  <div id="comments-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Comments">
+    <div class="modal-sheet">
+      <div class="row-between modal-header">
+        <h3 id="comments-title">Comments</h3>
+        <button type="button" id="comments-close" class="icon-circle-btn" aria-label="Close">✕</button>
+      </div>
+      <div id="comments-list" class="comments-list"></div>
+      <div id="emoji-strip" class="chip-row"></div>
+      <form id="comment-form" class="comment-form">
+        <input id="comment-input" type="text" maxlength="300" placeholder="Add a comment...">
+        <button type="submit" class="primary-btn sm">Post</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Language Picker Modal -->
+  <div id="language-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Select Indian language">
+    <div class="modal-sheet">
+      <div class="row-between modal-header">
+        <h3>Select Indian Language</h3>
+        <button type="button" id="language-close" class="icon-circle-btn" aria-label="Close">✕</button>
+      </div>
+      <p class="muted small">English + all 22 Eighth Schedule languages</p>
+      <div id="language-list" class="language-list"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Optional user-provided Firebase Web Config (never commit real private secrets) -->
+  <script src="./firebase-config.js" onerror="window.INDIAN_SHORTS_FIREBASE_CONFIG=null"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
