@@ -6,9 +6,9 @@ window.INDIAN_SHORTS_FIREBASE_CONFIG = {
   messagingSenderId: "757030467802",
   appId: "1:757030467802:web:61a18a68e60b4c60ef8de3",
   databaseId: "ai-studio-android-indiansh-27b79f29-e05c-4603-b387-caa5ddb81914",
-  apkDownloadUrl: ""
-};Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
+  apkDownloadUrl:
+}:Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app"
 // TODO: Add SDKs for Firebase products that you want to use
 // 
 https://firebase.google.com/docs/web/setup#available-libraries
@@ -24,4 +24,4 @@ const firebaseConfig = {
 };
 
 // Initialize Firebase
-const app = initializeApp(firebaseConfig);
+const app = initializeApp(firebaseConfig) };
