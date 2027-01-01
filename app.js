@@ -1394,8 +1394,78 @@ el("onboarding-form").addEventListener("submit", async (e) => {
     el("ob-error").classList.remove("hidden");
   }
 });
-
 el("upload-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  if (!db || !state.myProfile || !auth.currentUser) return;
+
+  const videoFile = el("up-video-file").files[0];
+  const thumbnailUrl = safeHttps(el("up-thumb-url").value.trim());
+  const caption = el("up-caption").value.trim().slice(0, 300);
+  const language = el("up-language").value || "en";
+
+  if (!videoFile) {
+    showToast("Please select a video");
+    return;
+  }
+
+  try {
+    showToast("Uploading video...");
+
+    const safeName = videoFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const filePath = `${state.user.uid}/${Date.now()}-${safeName}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from("shorts-videos")
+      .upload(filePath, videoFile, {
+        contentType: videoFile.type,
+        upsert: false
+      });
+
+    if (uploadError) throw uploadError;
+
+    const { data: publicData } = supabase.storage
+      .from("shorts-videos")
+      .getPublicUrl(filePath);
+
+    const videoUri = publicData.publicUrl;
+
+    const vidRef = doc(collection(db, "videos"));
+    const batch = writeBatch(db);
+
+    batch.set(vidRef, {
+      uid: state.user.uid,
+      authorUsername: state.myProfile.username,
+      authorName: state.myProfile.displayName,
+      authorAvatar: state.myProfile.avatarUrl || "",
+      caption,
+      language,
+      keywords: buildKeywords(`${caption} ${state.myProfile.username} ${state.myProfile.displayName}`),
+      videoUri,
+      thumbnailUrl,
+      storageType: "SUPABASE",
+      visibility: "PUBLIC",
+      durationSec: 0,
+      likesCount: 0,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    });
+
+    batch.update(doc(db, "users", state.user.uid), {
+      videosCount: increment(1),
+      updatedAt: serverTimestamp()
+    });
+
+    await batch.commit();
+
+    e.target.reset();
+    showToast("Reel published!");
+    switchTab("feed");
+
+  } catch (err) {
+    showToast(err.message || "Upload failed");
+  }
+});
   e.preventDefault();
   if (!db || !state.myProfile) return;
   const videoUri = safeHttps(el("up-video-url").value.trim());
