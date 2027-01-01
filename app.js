@@ -25,11 +25,15 @@ import {
   writeBatch
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-const LANGUAGES = [import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-
-const supabase = createClient(
+const LANGUAGES = [import { createClient } from "https://esm.sh/@supabase/supabase-js@2" const supabase = createClient(
   "https://syrnjeuwpsgrwvovuwoo.supabase.co",
-  "sb_publishable_G2lvQ38BJvwXjGP7UI29gw_IVSJg4lu"
+  "YOUR_EXISTING_PUBLISHABLE_KEY",
+  {
+    accessToken: async () => {
+      const user = auth.currentUser;
+      return user ? await user.getIdToken() : "";
+    }
+  }
 );
   { code: "en", native: "English", english: "English", rtl: false },
   { code: "hi", native: "हिन्दी", english: "Hindi", rtl: false },
