@@ -1,4 +1,3 @@
-// Indian Shorts — Responsive Companion Website (Firebase Auth + Cloud Firestore)
 // Mirrors the exact Firestore collections & named database used by the Android app.
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import {
@@ -34,7 +33,8 @@ const supabase = createClient(
       return user ? await user.getIdToken() : "";
     }
   }
-);
+
+
 
 const LANGUAGES = [
  { code: "en", native: "English", english: "English", rtl: false },
