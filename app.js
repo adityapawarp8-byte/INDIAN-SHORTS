@@ -27,7 +27,7 @@ import {
 
 const supabase = createClient(
   "https://syrnjeuwpsgrwvovuwoo.supabase.co",
-  "sb_publishable_G2lvQ38BJvwXjGP7UI29gw_IVSJg4lu",
+  "sb_publishable_G2lvQ38BJvwXjGP7UI29gw_IVSJg4lu",",
   {
     accessToken: async () => {
       const user = auth?.currentUser;
@@ -37,7 +37,7 @@ const supabase = createClient(
 );
 
 const LANGUAGES = [
-  { code: "en", native: "English", english: "English", rtl: false },
+ { code: "en", native: "English", english: "English", rtl: false },
   { code: "hi", native: "हिन्दी", english: "Hindi", rtl: false },
   { code: "bn", native: "বাংলা", english: "Bengali", rtl: false },
   { code: "te", native: "తెలుగు", english: "Telugu", rtl: false },
