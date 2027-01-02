@@ -27,7 +27,7 @@ import {
 
 const supabase = createClient(
   "https://syrnjeuwpsgrwvovuwoo.supabase.co",
-  "sb_publishable_G2lvQ38BJvwXjGP7UI29gw_IVSJg4lu",",
+  "sb_publishable_G2lvQ38BJvwXjGP7UI29gw_IVSJg4lu",
   {
     accessToken: async () => {
       const user = auth?.currentUser;
